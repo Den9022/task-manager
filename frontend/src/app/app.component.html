@@ -1,0 +1,71 @@
+<header class="topbar">
+  <h1>Task Manager</h1>
+  <span class="status" [class.online]="store.connected()">
+    <span class="dot"></span>
+    {{ store.connected() ? 'Live' : 'Connecting…' }}
+  </span>
+  <span class="spacer"></span>
+  <button type="button" class="primary" (click)="openCreate()">+ New task</button>
+</header>
+
+@if (store.error(); as error) {
+  <div class="alert" role="alert">
+    {{ error }}
+    <button type="button" (click)="store.error.set(null)">×</button>
+  </div>
+}
+
+<main class="board" cdkDropListGroup>
+  @for (column of columns; track column.value) {
+    <section class="column" [attr.data-status]="column.value">
+      <header>
+        <h2>{{ column.label }}</h2>
+        <span class="count">{{ store.byStatus()[column.value].length }}</span>
+        <span class="spacer"></span>
+        <button type="button" class="add" (click)="openCreate(column.value)" title="Add task to this column">+</button>
+      </header>
+
+      <div
+        class="list"
+        cdkDropList
+        [cdkDropListData]="column.value"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @for (task of store.byStatus()[column.value]; track task.id) {
+          <app-task-card
+            cdkDrag
+            [cdkDragData]="task"
+            [task]="task"
+            (statusChange)="store.moveTo(task, $event)"
+            (edit)="openEdit(task)"
+            (delete)="askDelete(task)"
+          />
+        } @empty {
+          <p class="empty">{{ store.loading() ? 'Loading…' : 'No tasks' }}</p>
+        }
+      </div>
+    </section>
+  }
+</main>
+
+@if (dialog(); as state) {
+  <app-task-dialog
+    [task]="state.mode === 'edit' ? state.task : null"
+    [initialStatus]="state.mode === 'create' ? state.status : 'TODO'"
+    [saving]="saving()"
+    (save)="save($event)"
+    (cancel)="closeDialog()"
+  />
+}
+
+@if (pendingDelete(); as task) {
+  <app-confirm-dialog
+    title="Delete task"
+    [message]="'Are you sure you want to delete “' + task.title + '”? This cannot be undone.'"
+    confirmLabel="Delete"
+    busyLabel="Deleting…"
+    [busy]="deleting()"
+    (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()"
+  />
+}

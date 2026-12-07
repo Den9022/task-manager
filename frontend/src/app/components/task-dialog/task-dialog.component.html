@@ -1,0 +1,33 @@
+<div class="backdrop" (click)="cancel.emit()"></div>
+<form class="dialog" role="dialog" aria-modal="true" [formGroup]="form" (ngSubmit)="submit()">
+  <h2>{{ task() ? 'Edit task' : 'New task' }}</h2>
+
+  <label>
+    Title *
+    <input formControlName="title" maxlength="200" autofocus />
+  </label>
+  @if (form.controls.title.touched && form.controls.title.invalid) {
+    <small class="error">Title is required.</small>
+  }
+
+  <label>
+    Description
+    <textarea formControlName="description" maxlength="5000"></textarea>
+  </label>
+
+  <label>
+    Status
+    <select formControlName="status">
+      @for (s of statuses; track s.value) {
+        <option [value]="s.value">{{ s.label }}</option>
+      }
+    </select>
+  </label>
+
+  <div class="actions">
+    <button type="button" (click)="cancel.emit()">Cancel</button>
+    <button type="submit" class="primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save' }}
+    </button>
+  </div>
+</form>

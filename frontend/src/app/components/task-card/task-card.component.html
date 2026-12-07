@@ -1,0 +1,24 @@
+<article class="card" [attr.data-status]="task().status">
+  <header>
+    <h3>{{ task().title }}</h3>
+  </header>
+  @if (task().description) {
+    <p class="description">{{ task().description }}</p>
+  }
+  <footer>
+    <select
+      aria-label="Status"
+      [ngModel]="task().status"
+      (ngModelChange)="statusChange.emit($event)"
+      (mousedown)="$event.stopPropagation()"
+    >
+      @for (s of statuses; track s.value) {
+        <option [value]="s.value">{{ s.label }}</option>
+      }
+    </select>
+    <span class="spacer"></span>
+    <button type="button" (click)="edit.emit()" title="Edit">Edit</button>
+    <button type="button" class="danger" (click)="delete.emit()" title="Delete">Delete</button>
+  </footer>
+  <time class="meta">Updated: {{ task().updatedAt | date: 'MMM d, y, HH:mm' }}</time>
+</article>
